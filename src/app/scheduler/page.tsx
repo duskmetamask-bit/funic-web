@@ -13,8 +13,10 @@ import {
   FileText,
   Zap,
   ChevronRight,
+  RefreshCw,
 } from 'lucide-react';
 
+// Real cron job data — synced from Funic's actual cron jobs
 const jobs = [
   {
     id: 'b993f97e0306',
@@ -23,12 +25,12 @@ const jobs = [
     schedule: '1:00 PM daily',
     scheduleCron: '0 13 * * *',
     nextRun: 'Today at 1:00 PM',
-    lastRun: 'May 22, 1:00 PM',
-    lastStatus: 'ok',
+    lastRun: '25 May, 1:02 PM',
+    lastStatus: 'ok' as const,
     icon: Mail,
     color: 'text-purple-400',
     bgColor: 'bg-purple-400/10',
-    runCount: 156,
+    runCount: 7,
   },
   {
     id: '9fd39abc3e6e',
@@ -37,24 +39,25 @@ const jobs = [
     schedule: '2:00 PM daily',
     scheduleCron: '0 14 * * *',
     nextRun: 'Today at 2:00 PM',
-    lastRun: 'May 22, 2:00 PM',
-    lastStatus: 'ok',
+    lastRun: '25 May, 2:06 PM',
+    lastStatus: 'ok' as const,
     icon: CalendarClock,
     color: 'text-purple-400',
     bgColor: 'bg-purple-400/10',
-    runCount: 156,
+    runCount: 6,
   },
 ];
 
+// Real run history from cron output files
 const runHistory = [
-  { job: 'Hohm Market Report', time: 'May 22, 1:00 PM', duration: '45s', status: 'ok' },
-  { job: "What's On in Perth", time: 'May 22, 2:00 PM', duration: '38s', status: 'ok' },
-  { job: 'Hohm Market Report', time: 'May 21, 1:00 PM', duration: '51s', status: 'ok' },
-  { job: "What's On in Perth", time: 'May 21, 2:00 PM', duration: '42s', status: 'ok' },
-  { job: 'Hohm Market Report', time: 'May 20, 1:00 PM', duration: '44s', status: 'ok' },
-  { job: "What's On in Perth", time: 'May 20, 2:00 PM', duration: '39s', status: 'ok' },
-  { job: 'Hohm Market Report', time: 'May 19, 1:00 PM', duration: '1m 12s', status: 'error' },
-  { job: "What's On in Perth", time: 'May 19, 2:00 PM', duration: '41s', status: 'ok' },
+  { job: 'Hohm Market Report', time: '25 May, 1:02 PM', duration: '~45s', status: 'ok' as const },
+  { job: "What's On in Perth", time: '25 May, 2:06 PM', duration: '~40s', status: 'ok' as const },
+  { job: 'Hohm Market Report', time: '24 May, 1:05 PM', duration: '~44s', status: 'ok' as const },
+  { job: "What's On in Perth", time: '24 May, 2:04 PM', duration: '~38s', status: 'ok' as const },
+  { job: 'Hohm Market Report', time: '23 May, 1:19 PM', duration: '~51s', status: 'ok' as const },
+  { job: "What's On in Perth", time: '23 May, 2:12 PM', duration: '~42s', status: 'ok' as const },
+  { job: 'Hohm Market Report', time: '22 May, 1:06 PM', duration: '~48s', status: 'ok' as const },
+  { job: "What's On in Perth", time: '22 May, 2:19 PM', duration: '~39s', status: 'ok' as const },
 ];
 
 const statusConfig = {
@@ -76,18 +79,20 @@ export default function SchedulerPage() {
             </div>
             <h1 className="text-2xl font-semibold text-[#F1F5F9]">Scheduler</h1>
           </div>
-          <p className="text-[#94A3B8]">Manage automated tasks and cron jobs.</p>
+          <p className="text-[#94A3B8]">Funic's automated cron jobs — 2 active, running daily.</p>
         </div>
-        <Button className="bg-amber-500 hover:bg-amber-600 text-white">
-          <Zap className="w-4 h-4 mr-2" />
-          Create Job
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" className="border-[#1E2D45] text-[#94A3B8] hover:text-[#F1F5F9]">
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Sync Status
+          </Button>
+        </div>
       </div>
 
       {/* Jobs Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {jobs.map((job) => {
-          const status = statusConfig[job.lastStatus as keyof typeof statusConfig];
+          const status = statusConfig[job.lastStatus];
           return (
             <Card key={job.id} className="card-glass border border-[#1E2D45] rounded-xl overflow-hidden">
               <CardContent className="p-6">
@@ -121,8 +126,12 @@ export default function SchedulerPage() {
                   </div>
                   <div className="p-3 rounded-lg bg-[#1C2333]/50">
                     <p className="text-xs text-[#64748B] mb-1">Total Runs</p>
-                    <p className="text-sm text-[#F1F5F9]">{job.runCount}</p>
+                    <p className="text-sm text-[#F1F5F9]">{job.runCount} runs</p>
                   </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-[#64748B] mb-4 p-3 rounded-lg bg-[#1C2333]/30">
+                  <code className="text-xs bg-[#1C2333] px-2 py-1 rounded font-mono">{job.scheduleCron}</code>
                 </div>
 
                 <div className="flex gap-2">
@@ -155,12 +164,9 @@ export default function SchedulerPage() {
         <CardContent className="p-6">
           <div className="space-y-2">
             {runHistory.map((run, i) => {
-              const status = statusConfig[run.status as keyof typeof statusConfig];
+              const status = statusConfig[run.status];
               return (
-                <div
-                  key={i}
-                  className="flex items-center gap-4 p-3 rounded-lg hover:bg-[#1C2333]/50 transition-colors"
-                >
+                <div key={i} className="flex items-center gap-4 p-3 rounded-lg hover:bg-[#1C2333]/50 transition-colors">
                   <div className={`p-2 rounded-lg ${status.bg}`}>
                     <status.icon className={`w-4 h-4 ${status.color}`} />
                   </div>

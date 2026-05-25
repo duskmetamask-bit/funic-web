@@ -14,14 +14,49 @@ import {
   Upload,
   Plus,
   ChevronRight,
+  Zap,
+  Sun,
+  CheckCircle,
+  Instagram,
 } from 'lucide-react';
 
+// Today's scheduled post — this is the daily post Funic creates
+const todaysPost = {
+  day: 'Monday',
+  date: '25 May 2026',
+  pillar: 'Therapeutic Theme',
+  pillarColor: 'bg-purple-400',
+  topic: 'Mental Health Awareness — "It's Okay to Not Be Okay"',
+  postType: 'Carousel',
+  caption: `It's okay to not be okay.
+
+Mental health is just as important as physical health — yet we often push through struggles alone, thinking we should "just cope."
+
+Some signs you might benefit from therapy:
+→ Persistent feelings of sadness or emptiness
+→ Difficulty managing everyday stress
+→ Withdrawing from people and activities you once enjoyed
+→ Changes in sleep, appetite or energy levels
+→ Overwhelming emotions that feel hard to control
+
+Therapy isn't about being "broken." It's about building awareness, developing coping tools, and investing in your wellbeing.
+
+If any of this resonates — we're here. 💙
+
+#mentalhealthawareness #therapy #perththerapy #selfcare #wellbeing #growth #psychology`,
+  scheduledTime: '9:00 AM',
+  status: 'Scheduled',
+  hashtags: 8,
+  image: 'https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=600',
+};
+
+// This week's content calendar
 const contentCalendar = [
-  { day: "Mon", posts: [{ time: "9:00 AM", caption: "Mental Health Awareness Week...", color: "bg-pink-400" }] },
+  { day: "Mon", posts: [{ time: "9:00 AM", caption: "Mental Health Awareness — 'It's OK...'", color: "bg-purple-400" }] },
   { day: "Tue", posts: [] },
-  { day: "Wed", posts: [{ time: "9:00 AM", caption: "5 signs you might benefit from...", color: "bg-pink-400" }] },
+  { day: "Wed", posts: [{ time: "9:00 AM", caption: "5 signs you might benefit from...", color: "bg-teal-400" }] },
   { day: "Thu", posts: [{ time: "12:00 PM", caption: "Client testimonial: Finding...", color: "bg-pink-400" }] },
-  { day: "Fri", posts: [{ time: "9:00 AM", caption: "TGIF! Here are 3 ways to...", color: "bg-pink-400" }] },
+  { day: "Fri", posts: [{ time: "9:00 AM", caption: "TGIF! Here are 3 ways to...", color: "bg-orange-400" }] },
   { day: "Sat", posts: [] },
   { day: "Sun", posts: [] },
 ];
@@ -86,6 +121,79 @@ export default function TherapyPage() {
           <Plus className="w-4 h-4 mr-2" />
           New Post
         </Button>
+      </div>
+
+      {/* Today's Post — The Daily Post */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-4">
+          <Sun className="w-5 h-5 text-amber-400" />
+          <h2 className="text-lg font-semibold text-[#F1F5F9]">Today's Daily Post</h2>
+          <Badge className="bg-amber-500/20 text-amber-400 text-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5" />
+            {todaysPost.status}
+          </Badge>
+        </div>
+        <Card className="card-glass border border-[#1E2D45] rounded-xl overflow-hidden">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Post preview */}
+              <div>
+                <div className="relative rounded-xl overflow-hidden bg-[#1C2333]">
+                  <img
+                    src={todaysPost.image}
+                    alt="Post preview"
+                    className="w-full h-64 object-cover"
+                  />
+                  <div className="absolute top-3 left-3">
+                    <Badge className={`${todaysPost.pillarColor} text-white text-xs`}>
+                      {todaysPost.postType}
+                    </Badge>
+                  </div>
+                  <div className="absolute bottom-3 left-3 right-3">
+                    <p className="text-xs text-white/80">{todaysPost.pillar}</p>
+                    <p className="text-sm text-white font-medium">{todaysPost.topic}</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#64748B]">
+                    <Instagram className="w-4 h-4" />
+                    <span className="text-sm">@{todaysPost.day}</span>
+                    <span className="text-[#64748B]">·</span>
+                    <Clock className="w-4 h-4" />
+                    <span className="text-sm">{todaysPost.scheduledTime}</span>
+                  </div>
+                  <Button size="sm" className="bg-pink-500 hover:bg-pink-600 text-white">
+                    <CheckCircle className="w-4 h-4 mr-1" />
+                    Ready
+                  </Button>
+                </div>
+              </div>
+
+              {/* Caption preview */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-sm font-medium text-[#F1F5F9]">Caption Preview</p>
+                  <Badge variant="secondary" className="bg-[#1E2D45] text-[#64748B] text-xs">
+                    {todaysPost.hashtags} hashtags
+                  </Badge>
+                </div>
+                <div className="bg-[#1C2333]/50 rounded-xl p-4 h-64 overflow-y-auto">
+                  <p className="text-sm text-[#94A3B8] whitespace-pre-line">{todaysPost.caption}</p>
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <Button variant="outline" size="sm" className="flex-1 border-[#1E2D45] text-[#94A3B8] hover:text-[#F1F5F9]">
+                    <FileText className="w-4 h-4 mr-1" />
+                    Edit Caption
+                  </Button>
+                  <Button variant="outline" size="sm" className="flex-1 border-[#1E2D45] text-[#94A3B8] hover:text-[#F1F5F9]">
+                    <Upload className="w-4 h-4 mr-1" />
+                    Upload Image
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Stats Row */}
